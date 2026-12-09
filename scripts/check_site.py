@@ -62,7 +62,8 @@ def load_pieces():
 def included(pieces, preview):
     return [p for p in pieces if preview or p["fm"].get("published") != "false"]
 
-MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
+MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json",
+                "assets/fonts/jost-latin.woff2", "assets/fonts/OFL.txt"]
 
 
 def resolve(site, url):

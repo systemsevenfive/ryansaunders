@@ -10,6 +10,7 @@
 {%- if page.canonical %}
 <link rel="canonical" href="{{ page.canonical }}">
 {%- endif %}
+<link rel="preload" href="/assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 {% if layout.opening %}{% include opening-head.html %}{% endif %}
 </head>
