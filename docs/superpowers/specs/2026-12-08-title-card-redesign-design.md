@@ -187,21 +187,25 @@ Used for Lucid asset shoots: mostly images, a short intro paragraph at most.
 
 ### App support pages
 
-- Same ten URLs plus `/cardinal/`, same content (except the Cardinal overclaim RYAN-22 lists, which is removed), restyled with a minimal `support` layout using the new tokens and Jost. No top-bar filters, just the name linking home.
+- Same ten URLs plus `/cardinal/`, same content except the false claims RYAN-22 lists, which are removed (RYAN-22 is absorbed here):
+  - `kitchensynk/index.html`: the Mac platform claim (`Universal app: iPhone, iPad, and Mac` and the platform icons), the `Apple Intelligence` pill and list item, and the `v2 · spring 2026` line and V2 paragraph. Platforms are stated as the Kitchen Synk Xcode project supports them.
+  - `cardinal/index.html`: "drop a pin where you met… searchable by location" (Cardinal has no coordinate field). Its `Foundation Models` pill stays; RYAN-21 confirms Cardinal uses them.
+  - Privacy policy text is legal copy and is not edited here.
+- Restyled with a minimal `support` layout using the new tokens and Jost. No top-bar filters, just the name linking home.
 - The Formspree forms on `*/contact/` pages keep their current endpoints and fields.
 - Not linked from anywhere on the new site.
 
 ## Content model (Jekyll)
 
-- Collection `pieces`, `output: true`, permalink `/:slug/` (the folder name). Each piece is a folder:
+- Collection `pieces`, `output: true`, permalink `/:name/`. Each piece is one Markdown file plus an image folder (planning correction: Jekyll 3.x gives a collection's `folder/index.md` the URL `/folder/index/` and scatters a collection's static files, so the images live outside the collection):
 
 ```
-_pieces/
-  loxodrome-first-light/
-    index.md
-    hero-1600.jpg, hero-2400.jpg, hero-960.jpg
-    ...other images (resized set per image)
+_pieces/loxodrome-first-light.md          → /loxodrome-first-light/
+assets/pieces/loxodrome-first-light/      hero-960.jpg, hero-1600.jpg, hero-2400.jpg, …
+_data/images/loxodrome-first-light.yml    widths and pixel size per image, written by scripts/images.sh
 ```
+
+- Placeholder pieces keep their images in `assets/drafts/<slug>/` (front matter `assets: drafts`), which the production build excludes. A dev config (`_config.dev.yml`) publishes them for local preview.
 
 - Front matter:
 
@@ -226,8 +230,8 @@ images:                              # shoot only, in display order
 
 ## Images
 
-- `scripts/images.sh <source-dir> <piece-folder>` uses macOS `sips` to write each source image at 960, 1600, and 2400px wide, JPEG quality ~82, named `<base>-<width>.jpg`. Smaller sources aren't upscaled.
-- PNGs with transparency are converted with a black background. (`sips` alone can't flatten alpha, so the builder may keep such files as PNG at one size. The compare wipe's black backing covers the visual case.)
+- `scripts/images.sh <source-dir> <slug> [--drafts]` uses macOS `sips` to write each source image at 960, 1600, and 2400px wide, JPEG quality 82, named `<base>-<width>.jpg`, into `assets/pieces/<slug>/` (or `assets/drafts/<slug>/`). Smaller sources aren't upscaled. It also writes `_data/images/<slug>.yml` with each image's available widths and full pixel size, which the templates use for `srcset`, `width` and `height`.
+- PNGs with transparency are first flattened onto black by a small Swift script (`scripts/flatten.swift`, CoreGraphics), since `sips` turns alpha white.
 - Templates emit `srcset`/`sizes` from that convention. The first hero gets `fetchpriority="high"`; everything else is `loading="lazy"` with explicit `width`/`height` to prevent layout shift.
 - Full-resolution originals do not go in the repo.
 
