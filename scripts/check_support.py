@@ -83,8 +83,8 @@ def rel_published(rel):
 
 
 def tracked_files():
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout
-    return [f for f in out.splitlines() if (ROOT / f).is_file()]
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, text=True, check=True).stdout
+    return [f for f in out.split("\0") if f]
 
 
 def main():
@@ -93,7 +93,7 @@ def main():
         if not published(url):
             failures.append(f"not published: {url}")
     for rel in tracked_files():
-        if rel_published(rel) and not any(rel == a or rel.startswith(a) for a in ALLOWED):
+        if rel_published(rel) and not any(rel.startswith(a) if a.endswith("/") else rel == a for a in ALLOWED):
             failures.append(f"should stay down: /{rel}")
     for rel in MUST_PUBLISH:
         if not (ROOT / rel).is_file() or not rel_published(rel):
