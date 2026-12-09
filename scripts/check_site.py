@@ -289,9 +289,29 @@ def check_article(site, preview):
     return failures
 
 
+def check_shoot(site, preview):
+    if not preview:
+        return []
+    failures = []
+    text = read(site, "/draft-space-shorts/") or ""
+    for shape, n in (("spread", 1), ("wide", 1), ("tall", 1), ("pair", 2)):
+        if text.count(f'class="shot shot--{shape}"') != n:
+            failures.append(f"/draft-space-shorts/ needs {n} shot--{shape}")
+    links = re.findall(r'<a href="([^"]+)" data-lightbox>', text)
+    if len(links) != 5 or not all(re.search(r"-\d+\.jpg$", h) for h in links):
+        failures.append(f"/draft-space-shorts/ needs 5 lightbox links to sized JPEGs, has {links}")
+    if text.count('<dialog class="lightbox"') != 1:
+        failures.append("/draft-space-shorts/ needs one lightbox dialog")
+    if text.count('class="cap"') != 1:
+        failures.append("/draft-space-shorts/ needs one caption")
+    if not script_loaded(text, "lightbox.js"):
+        failures.append("/draft-space-shorts/ does not load lightbox.js")
+    return failures
+
+
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces, check_home, check_article]
+          check_pieces, check_home, check_article, check_shoot]
 
 
 def main():

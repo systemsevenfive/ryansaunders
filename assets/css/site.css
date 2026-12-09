@@ -166,3 +166,35 @@ h1, h2, h3 { font-weight: 400; line-height: 1.25; }
 .wipe-after { position: absolute; inset: 0; background: var(--black); clip-path: inset(0 0 0 var(--wipe)); }
 .wipe-after img { height: 100%; object-fit: cover; }
 .wipe-seam { position: absolute; top: 0; bottom: 0; left: var(--wipe); width: 1px; background: var(--silver); pointer-events: none; }
+
+.shoot {
+  list-style: none; margin: var(--space-5) auto 0; padding: 0 var(--gutter); max-width: calc(var(--frame-max) + 2 * var(--gutter));
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-3);
+}
+.shot { grid-column: span 6; display: flex; flex-direction: column; }
+.shot--wide { grid-column: span 4; }
+.shot--tall { grid-column: span 2; }
+.shot--pair { grid-column: span 3; }
+.shot a { display: block; border: 0; overflow: hidden; background: var(--screen); }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot--spread a { aspect-ratio: var(--frame); }
+.shot--wide a { aspect-ratio: 4 / 3; }
+.shot--tall a { flex: 1; position: relative; min-height: 0; }
+.shot--tall img { position: absolute; inset: 0; }
+.shot--pair a { aspect-ratio: 16 / 9; }
+.cap { color: var(--ash); font-size: var(--text-small); letter-spacing: var(--track-credit); margin: var(--space-2) 0 0; }
+@media (max-width: 719px) {
+  .shoot { grid-template-columns: 1fr; }
+  .shot, .shot--wide, .shot--tall, .shot--pair { grid-column: auto; }
+  .shot--tall a { flex: none; aspect-ratio: 2 / 3; }
+  .shot--tall img { position: static; }
+}
+
+.lightbox { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--black); }
+.lightbox::backdrop { background: var(--black); }
+.lightbox img { width: 100%; height: 100%; object-fit: contain; }
+.lightbox-close {
+  position: absolute; top: var(--space-3); right: var(--space-3); font: inherit; font-size: var(--text-small); letter-spacing: var(--track-nav);
+  color: var(--ash); background: none; border: 0; cursor: pointer;
+}
+.lightbox-close:hover { color: var(--crawl); }

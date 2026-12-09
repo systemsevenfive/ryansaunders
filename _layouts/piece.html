@@ -16,8 +16,14 @@ body_class: is-piece
   <div class="body body--{{ page.kind }}">
 {{ content }}
   </div>
+  {%- if page.kind == "shoot" %}
+  {% include shoot-grid.html %}
+  {%- endif %}
   <p class="back-wrap"><a href="/" class="back">back to the reel</a></p>
 </main>
+{%- if page.kind == "shoot" %}
+<script src="/assets/js/lightbox.js" defer></script>
+{%- endif %}
 {%- if content contains 'class="wipe"' %}
 <script src="/assets/js/wipe.js" defer></script>
 {%- endif %}
