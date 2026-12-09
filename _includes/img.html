@@ -1,0 +1,10 @@
+{%- assign base = include.base | split: "." | first -%}
+{%- assign data = site.data.images[include.slug][base] -%}
+{%- capture root %}/assets/{{ include.dir }}/{{ include.slug }}/{{ base }}{% endcapture -%}
+{%- if data -%}
+{%- assign largest = data.widths | last -%}
+{%- capture srcset -%}{%- for w in data.widths -%}{{ root }}-{{ w }}.jpg {{ w }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}{%- endcapture -%}
+<img src="{{ root }}-{{ largest }}.jpg" srcset="{{ srcset }}" sizes="{{ include.sizes | default: '100vw' }}" width="{{ data.width }}" height="{{ data.height }}" alt="{{ include.alt | escape }}"{% if include.class %} class="{{ include.class }}"{% endif %}{% if include.priority %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+{%- else -%}
+<img src="{{ root }}-missing.jpg" alt="{{ include.alt | escape }}">
+{%- endif -%}

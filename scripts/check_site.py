@@ -32,7 +32,7 @@ ALLOWED = [
     "images/kitchensynk/",
     "images/solitairezero/",
 ]
-PREVIEW_ALLOWED = []
+PREVIEW_ALLOWED = ["assets/drafts/"]
 
 MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
 
