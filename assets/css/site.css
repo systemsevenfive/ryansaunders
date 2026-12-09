@@ -198,3 +198,16 @@ h1, h2, h3 { font-weight: 400; line-height: 1.25; }
   color: var(--ash); background: none; border: 0; cursor: pointer;
 }
 .lightbox-close:hover { color: var(--crawl); }
+
+.facade { display: block; position: relative; width: 100%; height: 100%; border: 0; }
+.play {
+  position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border: 1px solid var(--silver); border-radius: 50%;
+  background: color-mix(in srgb, var(--black) 45%, transparent);
+}
+.play::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 22px; translate: 3px 0;
+  background: var(--silver); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.facade:hover .play, .facade:focus-visible .play { border-color: var(--crawl); }
+.facade:hover .play::after, .facade:focus-visible .play::after { background: var(--crawl); }
+.hero iframe { width: 100%; height: 100%; border: 0; display: block; }

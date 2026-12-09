@@ -309,9 +309,28 @@ def check_shoot(site, preview):
     return failures
 
 
+def check_video(site, preview):
+    if not preview:
+        return []
+    failures = []
+    text = read(site, "/draft-robot-video/") or ""
+    if len(re.findall(r'<a class="facade"[^>]*data-youtube="PLACEHOLDER01"', text)) != 1:
+        failures.append("/draft-robot-video/ needs one facade for PLACEHOLDER01")
+    if "<iframe" in text or "youtube-nocookie.com" in text:
+        failures.append("/draft-robot-video/ loads YouTube before a click")
+    if not script_loaded(text, "video.js"):
+        failures.append("/draft-robot-video/ does not load video.js")
+    credit = re.search(r'<p class="credit">(.*?)</p>', text, re.S)
+    if not credit or "Lickd" not in credit.group(1):
+        failures.append("/draft-robot-video/ credit line lacks the Lickd licence")
+    if script_loaded(read(site, "/draft-bridge-kit/") or "", "video.js"):
+        failures.append("/draft-bridge-kit/ loads video.js without a video")
+    return failures
+
+
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces, check_home, check_article, check_shoot]
+          check_pieces, check_home, check_article, check_shoot, check_video]
 
 
 def main():
