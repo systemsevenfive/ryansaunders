@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,15 +20,31 @@ SUPPORT = LISTED + [
     "/kitchensynk/contact/",
     "/solitairezero/contact/",
 ]
-DOWN = ["/", "/about/", "/nexus/", "/lcars/", "/docs/superpowers/specs/2026-07-05-plaintext-redesign-design.md"]
+ALLOWED = [
+    "CNAME",
+    "styles.css",
+    "integenius/",
+    "kitchensynk/",
+    "solitairezero/",
+    "privacy/",
+    "sandbox/",
+    "images/icons/",
+    "images/integenius/",
+    "images/kitchensynk/",
+    "images/solitairezero/",
+]
+MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
 
 
 def excludes():
     cfg = ROOT / "_config.yml"
     if not cfg.exists():
         return []
+    text = cfg.read_text()
+    if re.search(r"^(include|exclude):\s*\[", text, re.M) or re.search(r"^include:", text, re.M):
+        sys.exit("FAIL _config.yml uses include or an inline exclude list; extend this parser first")
     items, inside = [], False
-    for line in cfg.read_text().splitlines():
+    for line in text.splitlines():
         if re.match(r"^exclude:\s*$", line):
             inside = True
             continue
@@ -55,11 +72,19 @@ def published(url):
     target = source_for(url)
     if not target.is_file():
         return False
-    rel = target.relative_to(ROOT).as_posix()
-    parts = rel.split("/")
-    if any(p.startswith(("_", ".")) for p in parts):
+    return rel_published(target.relative_to(ROOT).as_posix())
+
+
+def rel_published(rel):
+    if any(p.startswith(("_", ".")) for p in rel.split("/")):
         return False
-    return not any(rel == e or rel.startswith(e + "/") for e in EXCLUDES)
+    # Jekyll 3.x matches excludes as a raw string prefix of the path.
+    return not any(rel.startswith(e) for e in EXCLUDES)
+
+
+def tracked_files():
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout
+    return [f for f in out.splitlines() if (ROOT / f).is_file()]
 
 
 def main():
@@ -67,9 +92,12 @@ def main():
     for url in SUPPORT:
         if not published(url):
             failures.append(f"not published: {url}")
-    for url in DOWN:
-        if published(url):
-            failures.append(f"should stay down: {url}")
+    for rel in tracked_files():
+        if rel_published(rel) and not any(rel == a or rel.startswith(a) for a in ALLOWED):
+            failures.append(f"should stay down: /{rel}")
+    for rel in MUST_PUBLISH:
+        if not (ROOT / rel).is_file() or not rel_published(rel):
+            failures.append(f"not published: /{rel}")
     for url in SUPPORT:
         page = source_for(url)
         if not page.is_file():
