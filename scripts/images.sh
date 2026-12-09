@@ -23,6 +23,10 @@ shopt -s nullglob nocaseglob
 for f in "$SRC"/*.jpg "$SRC"/*.jpeg "$SRC"/*.png; do
   name=$(basename "$f")
   base=${name%.*}
+  if ! [[ "$base" =~ ^[A-Za-z0-9_-]+$ ]]; then
+    echo "rename $name: image names may only use letters, digits, - and _" >&2
+    exit 1
+  fi
   in=$f
   case "$name" in
     *.png|*.PNG)
@@ -43,7 +47,7 @@ for f in "$SRC"/*.jpg "$SRC"/*.jpeg "$SRC"/*.png; do
   done
   largest="$OUT/$base-${widths[${#widths[@]}-1]}.jpg"
   list=$(printf '%s, ' "${widths[@]}")
-  printf '%s:\n  widths: [%s]\n  width: %s\n  height: %s\n' \
+  printf '"%s":\n  widths: [%s]\n  width: %s\n  height: %s\n' \
     "$base" "${list%, }" "$(px pixelWidth "$largest")" "$(px pixelHeight "$largest")" > "$TMP/$base.block"
   echo "$base: ${widths[*]}"
 done

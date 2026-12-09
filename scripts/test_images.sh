@@ -19,12 +19,12 @@ for f in wide-960 wide-1600 wide-2400 small-960 bridge-realtime-960 bridge-realt
   expect "[ -f '$OUT/$f.jpg' ]" "missing $f.jpg"
 done
 expect "[ ! -f '$OUT/small-1600.jpg' ]" "small was upscaled to 1600"
-expect "grep -A1 '^small:' '$DATA' | grep -q 'widths: \[960\]'" "small widths should be [960]"
+expect "grep -A1 '^\"small\":' '$DATA' | grep -q 'widths: \[960\]'" "small widths should be [960]"
 expect "sips -g hasAlpha '$OUT/bridge-realtime-1600.jpg' | grep -q 'hasAlpha: no'" "bridge-realtime still has alpha"
 W=$(sips -g pixelWidth "$OUT/wide-2400.jpg" 2>/dev/null | awk '/pixelWidth/{print $2}')
 H=$(sips -g pixelHeight "$OUT/wide-2400.jpg" 2>/dev/null | awk '/pixelHeight/{print $2}')
-expect "grep -A3 '^wide:' '$DATA' | grep -q 'width: $W'" "wide width should be $W"
-expect "grep -A3 '^wide:' '$DATA' | grep -q 'height: $H'" "wide height should be $H"
+expect "grep -A3 '^\"wide\":' '$DATA' | grep -q 'width: $W'" "wide width should be $W"
+expect "grep -A3 '^\"wide\":' '$DATA' | grep -q 'height: $H'" "wide height should be $H"
 
 [ $fail -eq 0 ] && echo PASS || echo FAIL
 exit $fail

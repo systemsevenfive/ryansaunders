@@ -2,11 +2,18 @@ title: Ryan Saunders
 url: https://ryansaunders.ca
 repository: systemsevenfive/ryansaunders
 theme: null
+future: true
 
 collections:
   pieces:
     output: true
     permalink: /:name/
+
+defaults:
+  - scope:
+      type: pieces
+    values:
+      layout: piece
 
 exclude:
   - docs

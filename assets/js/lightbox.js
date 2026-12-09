@@ -24,7 +24,11 @@
     if (event.key === "ArrowRight") show(index + 1);
     if (event.key === "ArrowLeft") show(index - 1);
   });
-  dialog.addEventListener("pointerdown", (event) => { startX = event.clientX; });
+  dialog.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+    swiped = false;
+  });
+  dialog.addEventListener("pointercancel", () => { startX = null; });
   dialog.addEventListener("pointerup", (event) => {
     if (startX === null) return;
     const dx = event.clientX - startX;

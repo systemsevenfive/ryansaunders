@@ -37,12 +37,30 @@ ALLOWED = [
     "images/kitchensynk/",
     "images/solitairezero/",
 ]
-DRAFTS = {
-    "draft-bridge-kit": "Bridge kit, two ways",
-    "draft-space-shorts": "Space shorts, shot 36",
-    "draft-robot-video": "Dancing robot test",
-}
-PREVIEW_ALLOWED = ["assets/drafts/"] + [f"{slug}/" for slug in DRAFTS]
+RESERVED_SLUGS = {"integenius", "kitchensynk", "solitairezero", "privacy", "cardinal", "assets", "images", "sandbox", "index"}
+KINDS = {"article", "shoot"}
+SECTIONS = {"cinematography", "gaming"}
+SHAPES = {"spread", "wide", "tall", "pair"}
+REQUIRED_KEYS = ["title", "kind", "section", "date", "hero", "hero_alt"]
+
+
+def load_pieces():
+    pieces = []
+    for path in sorted((REPO / "_pieces").glob("*.md")):
+        m = re.match(r"---\n(.*?)\n---", path.read_text(), re.S)
+        block = m.group(1) if m else ""
+        fm = {}
+        for line in block.splitlines():
+            kv = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
+            if kv:
+                fm[kv.group(1)] = kv.group(2).strip().strip("\"'")
+        shapes = re.findall(r"^\s+shape:\s*(\S+)", block, re.M)
+        pieces.append({"slug": path.stem, "fm": fm, "shapes": shapes, "dir": fm.get("assets") or "pieces"})
+    return pieces
+
+
+def included(pieces, preview):
+    return [p for p in pieces if preview or p["fm"].get("published") != "false"]
 
 MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
 
@@ -82,7 +100,9 @@ def check_support(site, preview):
 
 
 def check_allowlist(site, preview):
-    entries = ALLOWED + (PREVIEW_ALLOWED if preview else [])
+    entries = list(ALLOWED)
+    for piece in included(load_pieces(), preview):
+        entries += [f"{piece['slug']}/", f"assets/{piece['dir']}/{piece['slug']}/"]
     return [
         f"should stay down: /{f.relative_to(site).as_posix()}"
         for f in sorted(site.rglob("*"))
@@ -204,29 +224,54 @@ def check_integenius_copy(site, preview):
     return []
 
 
+def check_front_matter(site, preview):
+    failures = []
+    for piece in load_pieces():
+        slug, fm = piece["slug"], piece["fm"]
+        if slug in RESERVED_SLUGS:
+            failures.append(f"_pieces/{slug}.md: slug {slug!r} would overwrite a reserved path")
+        for key in REQUIRED_KEYS:
+            if not fm.get(key):
+                failures.append(f"_pieces/{slug}.md: missing {key}")
+        if fm.get("kind") and fm["kind"] not in KINDS:
+            failures.append(f"_pieces/{slug}.md: kind must be one of {sorted(KINDS)}")
+        if fm.get("section") and fm["section"] not in SECTIONS:
+            failures.append(f"_pieces/{slug}.md: section must be one of {sorted(SECTIONS)}")
+        for shape in piece["shapes"]:
+            if shape not in SHAPES:
+                failures.append(f"_pieces/{slug}.md: shape {shape!r} must be one of {sorted(SHAPES)}")
+        if fm.get("kind") == "shoot" and not piece["shapes"]:
+            failures.append(f"_pieces/{slug}.md: a shoot needs images")
+    return failures
+
+
 def check_pieces(site, preview):
     failures = []
     if not preview and (site / "assets" / "drafts").exists():
         failures.append("assets/drafts published in production")
-    for slug, title in DRAFTS.items():
-        url = f"/{slug}/"
+    pieces = load_pieces()
+    shown = {p["slug"] for p in included(pieces, preview)}
+    for piece in pieces:
+        url, fm = f"/{piece['slug']}/", piece["fm"]
         text = read(site, url)
-        if not preview:
+        if piece["slug"] not in shown:
             if text is not None:
-                failures.append(f"draft published in production: {url}")
+                failures.append(f"unpublished piece is live: {url}")
             continue
         if text is None:
-            failures.append(f"draft missing from preview: {url}")
+            failures.append(f"piece missing: {url}")
             continue
+        if "<html" not in text:
+            failures.append(f"{url} rendered without a layout")
         h1 = re.findall(r"<h1\b[^>]*>(.*?)</h1>", text, re.S)
-        if len(h1) != 1 or title not in h1[0]:
-            failures.append(f"{url} needs exactly one <h1> with {title!r}")
-        if 'class="credit"' not in text:
+        if len(h1) != 1 or fm.get("title", "") not in h1[0]:
+            failures.append(f"{url} needs exactly one <h1> with its title")
+        if fm.get("credit") and 'class="credit"' not in text:
             failures.append(f"{url} has no credit line")
         if "<time" not in text:
             failures.append(f"{url} has no <time>")
         hero = re.search(r'<img\b[^>]*fetchpriority="high"[^>]*>', text)
-        if not hero or "-960.jpg" not in hero.group(0):
+        if not hero or "srcset=" not in hero.group(0):
             failures.append(f"{url} has no priority hero with a srcset")
         if not re.search(r'<a href="/"[^>]*>back to the reel</a>', text):
             failures.append(f"{url} has no back to the reel link")
@@ -242,11 +287,6 @@ HOME_NEEDS = {
     "LinkedIn link": r'href="https://www.linkedin.com/in/systemseven/"',
     "deferred filter.js": r'<script\b[^>]*src="/assets/js/filter.js"[^>]*\bdefer',
 }
-REEL_ORDER = [
-    ("cinematography", "/draft-robot-video/"),
-    ("cinematography", "/draft-space-shorts/"),
-    ("gaming", "/draft-bridge-kit/"),
-]
 
 
 def check_home(site, preview):
@@ -259,7 +299,8 @@ def check_home(site, preview):
     if "youtube" in text.lower():
         failures.append("homepage mentions youtube")
     items = re.findall(r'<li class="reel-item" data-section="([^"]+)">\s*<a href="([^"]+)"', text)
-    expected = REEL_ORDER if preview else []
+    shown = sorted(included(load_pieces(), preview), key=lambda p: p["fm"].get("date", ""), reverse=True)
+    expected = [(p["fm"].get("section"), f"/{p['slug']}/") for p in shown]
     if items != expected:
         failures.append(f"reel is {items}, expected {expected}")
     return failures
@@ -336,7 +377,7 @@ def check_video(site, preview):
 
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces, check_home, check_article, check_shoot, check_video, check_removed]
+          check_front_matter, check_pieces, check_home, check_article, check_shoot, check_video, check_removed]
 
 
 def main():

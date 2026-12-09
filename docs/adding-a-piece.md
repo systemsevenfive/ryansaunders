@@ -10,9 +10,10 @@ Put the renders for the piece in a folder (anywhere; originals don't go in the r
 bash scripts/images.sh ~/path/to/renders loxodrome-first-light
 ```
 
-- The second argument is the slug. It becomes the URL: `/loxodrome-first-light/`.
+- The second argument is the slug. It becomes the URL: `/loxodrome-first-light/`. It can't be `integenius`, `kitchensynk`, `solitairezero`, `privacy`, `cardinal`, `assets`, `images` or `sandbox` (the build check refuses them).
 - Each `.jpg`, `.jpeg` or `.png` becomes 960, 1600 and 2400px JPEGs in `assets/pieces/<slug>/` (never upscaled). Transparent PNGs are flattened onto black.
 - It also writes `_data/images/<slug>.yml`, which the pages read for sizes. Re-run it whenever the renders change.
+- Image file names may only use letters, digits, `-` and `_` (Blender's `0001.png` is fine; `shot 1.png` is not).
 - Refer to images by their original file name (`hero.png`); the extension is ignored.
 
 ## 2. Write the page
@@ -21,11 +22,10 @@ Copy a draft from `_pieces/` to `_pieces/<slug>.md` and edit the front matter. D
 
 | Key | Required | Values |
 |---|---|---|
-| `layout` | yes | `piece` |
 | `title` | yes | shown on the reel and the page |
 | `kind` | yes | `article` or `shoot` |
 | `section` | yes | `cinematography` or `gaming` (drives the filter) |
-| `date` | yes | `YYYY-MM-DD`; the reel is newest first |
+| `date` | yes | `YYYY-MM-DD`; the reel is newest first; a future date still publishes |
 | `credit` | no | one line under the title: tools, ms a frame, or `music: <track> by <artist>, licensed through Lickd` |
 | `hero` | yes | image file name; 2.39:1 crop on the reel and the page |
 | `hero_alt` | yes | describes the hero image |
