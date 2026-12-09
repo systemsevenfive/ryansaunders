@@ -118,7 +118,9 @@ h1, h2, h3 { font-weight: 400; line-height: 1.25; }
 .title { font-size: clamp(18px, 2.4vw, 26px); text-transform: uppercase; letter-spacing: var(--track-title); padding-left: var(--track-title); margin: 0; }
 .credit { color: var(--ash); font-size: var(--text-small); letter-spacing: var(--track-credit); margin: var(--space-2) 0 0; }
 .title-block time { display: block; color: var(--ash); font-size: var(--text-tiny); letter-spacing: var(--track-credit); margin-top: var(--space-1); }
-.body { max-width: var(--measure); margin: var(--space-5) auto 0; padding: 0 var(--gutter); }
+.body { margin: var(--space-5) auto 0; padding: 0 var(--gutter); }
+.body > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.body > .fig--full, .body > .wipe { max-width: var(--frame-max); }
 .back-wrap { text-align: center; margin: var(--space-5) 0 0; font-size: var(--text-small); letter-spacing: var(--track-credit); }
 
 .open { min-height: 100svh; display: grid; place-content: center; text-align: center; padding: 0 var(--gutter); }
@@ -154,3 +156,13 @@ h1, h2, h3 { font-weight: 400; line-height: 1.25; }
   color: var(--silver); background: none; border: 1px solid var(--ash); padding: var(--space-2) var(--space-4); cursor: pointer;
 }
 .contact button:hover { color: var(--crawl); border-color: var(--crawl); }
+
+.fig { margin-top: var(--space-4); margin-bottom: var(--space-4); }
+.fig img { width: 100%; }
+.fig figcaption { color: var(--ash); font-size: var(--text-small); letter-spacing: var(--track-credit); margin-top: var(--space-2); }
+
+.wipe { position: relative; margin-top: var(--space-4); margin-bottom: var(--space-4); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.wipe img { width: 100%; pointer-events: none; -webkit-user-drag: none; }
+.wipe-after { position: absolute; inset: 0; background: var(--black); clip-path: inset(0 0 0 var(--wipe)); }
+.wipe-after img { height: 100%; object-fit: cover; }
+.wipe-seam { position: absolute; top: 0; bottom: 0; left: var(--wipe); width: 1px; background: var(--silver); pointer-events: none; }

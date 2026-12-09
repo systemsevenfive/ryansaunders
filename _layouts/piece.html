@@ -18,3 +18,6 @@ body_class: is-piece
   </div>
   <p class="back-wrap"><a href="/" class="back">back to the reel</a></p>
 </main>
+{%- if content contains 'class="wipe"' %}
+<script src="/assets/js/wipe.js" defer></script>
+{%- endif %}

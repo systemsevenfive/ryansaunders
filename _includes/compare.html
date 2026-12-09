@@ -1,0 +1,7 @@
+{%- assign dir = page.assets | default: "pieces" -%}
+{%- assign after_alt = include.after_alt | default: include.alt -%}
+<div class="wipe" tabindex="0" role="slider" aria-label="{{ include.alt | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--wipe: 50%">
+{% include img.html slug=page.slug base=include.before dir=dir alt=include.alt sizes="(min-width: 1600px) 1600px, 100vw" %}
+<div class="wipe-after">{% include img.html slug=page.slug base=include.after dir=dir alt=after_alt sizes="(min-width: 1600px) 1600px, 100vw" %}</div>
+<span class="wipe-seam" aria-hidden="true"></span>
+</div>

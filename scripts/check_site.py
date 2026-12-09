@@ -259,9 +259,39 @@ def check_home(site, preview):
     return failures
 
 
+def script_loaded(text, name):
+    return re.search(rf'<script\b[^>]*src="/assets/js/{name}"[^>]*\bdefer', text) is not None
+
+
+def check_article(site, preview):
+    if not preview:
+        return []
+    failures = []
+    text = read(site, "/draft-bridge-kit/") or ""
+    for cls, n in (("fig fig--column", 1), ("fig fig--full", 1)):
+        if text.count(f'class="{cls}"') != n:
+            failures.append(f"/draft-bridge-kit/ needs {n} {cls}")
+    if text.count("<figcaption") != 1:
+        failures.append("/draft-bridge-kit/ needs one figcaption")
+    wipe = re.search(r'(<div class="wipe"[^>]*>)(.*?)<span class="wipe-seam"', text, re.S)
+    if not wipe:
+        failures.append("/draft-bridge-kit/ has no wipe")
+    else:
+        tag, inner = wipe.groups()
+        if 'role="slider"' not in tag or 'aria-valuenow="50"' not in tag or 'tabindex="0"' not in tag:
+            failures.append("wipe needs role=slider, tabindex=0, aria-valuenow=50")
+        if len(re.findall(r"<img\b", inner)) != 2:
+            failures.append("wipe needs two images")
+    if not script_loaded(text, "wipe.js"):
+        failures.append("/draft-bridge-kit/ does not load wipe.js")
+    if script_loaded(read(site, "/draft-space-shorts/") or "", "wipe.js"):
+        failures.append("/draft-space-shorts/ loads wipe.js without a wipe")
+    return failures
+
+
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces, check_home]
+          check_pieces, check_home, check_article]
 
 
 def main():
