@@ -249,7 +249,7 @@ images:                              # shoot only, in display order
   - **Shoot:** Space Shorts stills (`shorts-0036.jpg`, `shorts-noir.jpg`) plus the two bridge-kit frames, enough to exercise every `shape`. Section: cinematography.
   - **Video article:** a placeholder YouTube ID and the bridge-kit still as the poster, to exercise the facade. Section: cinematography.
 - **Empty reel:** with no published pieces, the homepage shows the opening, contact, and footer, and nothing breaks.
-- **Merge gate:** the PR merges only after Ryan has added at least one real, published piece and written the opening lines and other copy.
+- **Merge gate (revised by Ryan, 2026-12-08):** the structure ships before any real piece, with the placeholder opening lines and an empty reel. Ryan writes the copy and adds pieces himself afterwards, following `docs/editing-the-site.md`.
 
 ## Verification
 
