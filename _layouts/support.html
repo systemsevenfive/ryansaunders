@@ -1,0 +1,16 @@
+---
+layout: base
+body_class: is-support
+---
+{%- assign app = site.data.apps[page.app] -%}
+<header class="support-bar">
+  <a href="/" class="support-name">Ryan Saunders</a>
+  <nav aria-label="{{ app.name }}">
+    {%- for p in app.pages %}
+    <a href="/{{ page.app }}/{% unless p == 'index' %}{{ p }}/{% endunless %}">{% if p == 'index' %}{{ app.name | downcase }}{% else %}{{ p }}{% endif %}</a>
+    {%- endfor %}
+  </nav>
+</header>
+<main class="page support">
+{{ content }}
+</main>

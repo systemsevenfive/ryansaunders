@@ -1,0 +1,22 @@
+{%- assign dir = page.assets | default: "pieces" -%}
+<ul class="shoot">
+{%- for image in page.images %}
+{%- assign base = image.src | split: "." | first %}
+{%- assign largest = site.data.images[page.slug][base].widths | last %}
+{%- case image.shape %}
+{%- when "wide" %}{% assign sizes = "(min-width: 720px) 66vw, 100vw" %}
+{%- when "tall" %}{% assign sizes = "(min-width: 720px) 33vw, 100vw" %}
+{%- when "pair" %}{% assign sizes = "(min-width: 720px) 50vw, 100vw" %}
+{%- else %}{% assign sizes = "(min-width: 1600px) 1600px, 100vw" %}
+{%- endcase %}
+  <li class="shot shot--{{ image.shape }}">
+    <a href="/assets/{{ dir }}/{{ page.slug }}/{{ base }}-{{ largest }}.jpg" data-lightbox>{% include img.html slug=page.slug base=image.src dir=dir alt=image.alt sizes=sizes %}</a>
+    {%- if image.caption %}
+    <p class="cap">{{ image.caption }}</p>
+    {%- endif %}
+  </li>
+{%- endfor %}
+</ul>
+<dialog class="lightbox" aria-label="Image viewer">
+  <button type="button" class="lightbox-close">close</button>
+</dialog>

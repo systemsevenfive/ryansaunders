@@ -1,0 +1,16 @@
+"bridge-realtime":
+  widths: [960, 1600]
+  width: 1600
+  height: 900
+"bridge-traced":
+  widths: [960, 1600]
+  width: 1600
+  height: 900
+"shorts-0036":
+  widths: [960]
+  width: 960
+  height: 540
+"shorts-noir":
+  widths: [640]
+  width: 640
+  height: 1080

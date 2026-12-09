@@ -1,0 +1,5 @@
+{%- if include.piece.youtube -%}
+<div class="hero"><a class="facade" href="https://www.youtube.com/watch?v={{ include.piece.youtube }}" data-youtube="{{ include.piece.youtube }}" aria-label="Play {{ include.piece.title | escape }}">{% include img.html slug=include.piece.slug base=include.piece.hero dir=include.dir alt=include.piece.hero_alt sizes="(min-width: 1600px) 1600px, 100vw" priority=true %}<span class="play" aria-hidden="true"></span></a></div>
+{%- else -%}
+<div class="hero">{% include img.html slug=include.piece.slug base=include.piece.hero dir=include.dir alt=include.piece.hero_alt sizes="(min-width: 1600px) 1600px, 100vw" priority=true %}</div>
+{%- endif -%}

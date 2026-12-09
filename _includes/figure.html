@@ -1,0 +1,9 @@
+{%- assign dir = page.assets | default: "pieces" -%}
+{%- assign width = include.width | default: "column" -%}
+{%- if width == "full" %}{% assign sizes = "(min-width: 1600px) 1600px, 100vw" %}{% else %}{% assign sizes = "(min-width: 720px) 640px, 100vw" %}{% endif -%}
+<figure class="fig fig--{{ width }}">
+{% include img.html slug=page.slug base=include.src dir=dir alt=include.alt sizes=sizes %}
+{%- if include.caption %}
+<figcaption>{{ include.caption }}</figcaption>
+{%- endif %}
+</figure>

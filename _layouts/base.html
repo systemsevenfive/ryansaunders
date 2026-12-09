@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | default: site.title }}</title>
+{%- if page.description %}
+<meta name="description" content="{{ page.description | escape }}">
+{%- endif %}
+{%- if page.canonical %}
+<link rel="canonical" href="{{ page.canonical }}">
+{%- endif %}
+<link rel="preload" href="/assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+{% if layout.opening %}{% include opening-head.html %}{% endif %}
+</head>
+<body class="{{ layout.body_class }}">
+{% if layout.topbar %}{% include topbar.html %}{% endif %}
+{{ content }}
+<footer class="foot"><a href="https://www.linkedin.com/in/systemseven/" rel="noopener">linkedin</a></footer>
+</body>
+</html>

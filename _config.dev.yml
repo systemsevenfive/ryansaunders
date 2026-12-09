@@ -1,0 +1,13 @@
+# Local preview: same as _config.yml but publishes assets/drafts for placeholder pieces.
+exclude:
+  - docs
+  - scripts
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - README.md
+  - CLAUDE.md
+  - _site
+  - _site_preview
+  - _site_serve
+  - .build

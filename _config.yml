@@ -1,15 +1,30 @@
-# RYAN-25: only the App Store support pages are published until the RYAN-26 redesign.
+title: Ryan Saunders
+url: https://ryansaunders.ca
+repository: systemsevenfive/ryansaunders
+theme: null
+future: true
+
+collections:
+  pieces:
+    output: true
+    permalink: /:name/
+
+defaults:
+  - scope:
+      type: pieces
+    values:
+      layout: piece
+
 exclude:
-  - index.html
-  - about
-  - cardinal
-  - edassists
-  - lcars
-  - neon-arcade
-  - nexus
-  - shoproute
-  - sonny
   - docs
   - scripts
-  - images/nexus
-  - images/sonny
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - README.md
+  - CLAUDE.md
+  - _site
+  - _site_preview
+  - _site_serve
+  - .build
+  - assets/drafts
