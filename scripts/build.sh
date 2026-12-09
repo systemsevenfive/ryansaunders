@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 # Ruby 4 warns about Jekyll 3 internals; GitHub's own build is unaffected.
-export RUBYOPT=-W0
+export RUBYOPT="-W0 -r$PWD/scripts/ruby4_shim.rb"
 mkdir -p .build
 
 bundle exec jekyll build -d _site 2>&1 | tee .build/build.log

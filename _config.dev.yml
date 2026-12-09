@@ -2,7 +2,6 @@
 exclude:
   - index.html
   - about
-  - cardinal
   - edassists
   - lcars
   - neon-arcade

@@ -17,6 +17,7 @@ SUPPORT_PAGES = {
     "/solitairezero/": ["Solitaire Zero"],
     "/solitairezero/privacy/": ["Solitaire Zero", "privacy"],
     "/solitairezero/contact/": ["Solitaire Zero", "formspree.io/f/"],
+    "/cardinal/": ["Cardinal"],
 }
 
 ALLOWED = [
@@ -26,13 +27,19 @@ ALLOWED = [
     "kitchensynk/",
     "solitairezero/",
     "privacy/",
+    "cardinal/",
     "sandbox/",
+    "assets/css/",
+    "assets/fonts/",
     "images/icons/",
     "images/integenius/",
     "images/kitchensynk/",
     "images/solitairezero/",
 ]
 PREVIEW_ALLOWED = ["assets/drafts/"]
+
+# Task 5 removes "/" once the new homepage exists.
+LINK_EXEMPT = {"/"}
 
 MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
 
@@ -95,7 +102,7 @@ def check_links(site, preview):
     failures = []
     for page in html_files(site):
         for ref in refs(page.read_text(errors="replace")):
-            if ref.startswith("//"):
+            if ref.startswith("//") or ref in LINK_EXEMPT:
                 continue
             if not resolve(site, ref).is_file():
                 failures.append(f"broken link on /{page.relative_to(site).as_posix()}: {ref}")
@@ -143,7 +150,52 @@ def check_configs(site, preview):
     return []
 
 
-CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs]
+def main_text(text):
+    m = re.search(r"<main\b[^>]*>(.*?)</main>", text, re.S)
+    body = m.group(1) if m else ""
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).strip()
+
+
+def check_support_style(site, preview):
+    failures = []
+    for url in SUPPORT_PAGES:
+        text = read(site, url)
+        if text is None:
+            continue
+        if "/assets/css/site.css" not in text:
+            failures.append(f"{url} does not use /assets/css/site.css")
+        if "/styles.css" in text:
+            failures.append(f"{url} still links /styles.css")
+        if "fonts.googleapis.com" in text:
+            failures.append(f"{url} requests Google Fonts")
+    return failures
+
+
+CLAIMS = {
+    "/kitchensynk/": ["Apple Intelligence", "spring 2026", "iPhone, iPad, and Mac"],
+    "/cardinal/": ["drop a pin", "searchable by location"],
+}
+
+
+def check_claims(site, preview):
+    failures = []
+    for url, phrases in CLAIMS.items():
+        text = read(site, url) or ""
+        for phrase in phrases:
+            if phrase.lower() in text.lower():
+                failures.append(f"{url} still claims {phrase!r}")
+    return failures
+
+
+def check_integenius_copy(site, preview):
+    a, b = read(site, "/privacy/integenius/"), read(site, "/integenius/privacy/")
+    if a is None or b is None or main_text(a) != main_text(b) or not main_text(a):
+        return ["/privacy/integenius/ and /integenius/privacy/ policy text differ"]
+    return []
+
+
+CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
+          check_support_style, check_claims, check_integenius_copy]
 
 
 def main():

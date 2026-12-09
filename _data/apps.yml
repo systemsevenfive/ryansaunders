@@ -1,0 +1,12 @@
+integenius:
+  name: Integenius
+  pages: [index, privacy, contact]
+kitchensynk:
+  name: Kitchen Synk
+  pages: [index, privacy, contact]
+solitairezero:
+  name: Solitaire Zero
+  pages: [index, privacy, contact]
+cardinal:
+  name: Cardinal
+  pages: [index]
