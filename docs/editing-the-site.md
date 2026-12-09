@@ -5,7 +5,7 @@ Everything you write is a plain text file. Edit in VS Code, preview locally, che
 ## The everyday loop
 
 1. Open the repo folder (`~/Dev/Websites/ryansaunders`) in VS Code.
-2. Start the preview: press Cmd-Shift-B (VS Code runs `bash scripts/serve.sh` for you). Then press Cmd-Shift-P, choose **Simple Browser: Show**, enter `http://127.0.0.1:4000/`, and drag that tab beside your file. It reloads each time you save, and it shows drafts. VS Code's own Markdown preview (Cmd-Shift-V) only shows plain text, not the site.
+2. Start the preview: press Cmd-Shift-B (VS Code runs `bash scripts/serve.sh` for you). When the terminal shows `Server address: http://127.0.0.1:4000/`, Cmd-click that link; it opens inside VS Code beside your file. It reloads each time you save, and it shows drafts. VS Code's own Markdown preview (Cmd-Shift-V) only shows plain text, not the site.
 3. Edit, save, look.
 4. Before publishing, run the check: Cmd-Shift-P, **Tasks: Run Task**, **Check before publishing** (or `bash scripts/build.sh` in the terminal). Publish only when both lines say `PASS`.
 5. Publish: commit, push, and merge to `main` (see the last section). GitHub rebuilds the live site within a minute or two.
@@ -18,7 +18,7 @@ Everything you write is a plain text file. Edit in VS Code, preview locally, che
 | A piece | `_pieces/<slug>.md` |
 | Nav, footer, LinkedIn link | `_includes/topbar.html`, `_layouts/base.html` |
 | Colours, type, spacing | the variables at the top of `assets/css/site.css` |
-| App support pages | `integenius/`, `kitchensynk/`, `solitairezero/`, `cardinal/`, `privacy/integenius/` (edit the text under the `---` block; leave the URLs alone, the App Store links to them) |
+| App support pages | `integenius/`, `kitchensynk/`, `solitairezero/`, `cardinal/` (edit the text under the `---` block; leave the URLs alone, the App Store links to them). Integenius's privacy text is in `_includes/privacy-integenius.html`, shared by two URLs. |
 
 `docs/` (this file), `README.md`, `CLAUDE.md` and `scripts/` are never published.
 
@@ -42,7 +42,9 @@ bash scripts/images.sh ~/path/to/renders loxodrome-first-light
 
 ### 2. Write the page
 
-Copy one of the `_pieces/draft-*.md` examples to `_pieces/<slug>.md` (the file name must match the slug) and edit the block between the `---` lines. Delete `published: false` and `assets: drafts`.
+Copy one of the `_pieces/draft-*.md` examples to `_pieces/<slug>.md` (the file name must match the slug, lowercase with dashes) and edit the block between the `---` lines. Delete `published: false` and `assets: drafts`. Leave the three `draft-*` files themselves alone: the build check uses them as examples.
+
+To keep a piece private while you work on it, keep `published: false` and `assets: drafts`, and make its images with `bash scripts/images.sh <renders> <slug> --drafts`. Remove all three when it's ready, and re-run `images.sh` without `--drafts`.
 
 | Key | Required | Values |
 |---|---|---|
@@ -78,6 +80,7 @@ It builds the live site and the preview, then fails on: any build warning, a bro
 The site deploys from `main`. Anything merged to `main` is live a minute or two later.
 
 ```bash
+git switch main && git pull
 git switch -c content/<what-you-changed>
 git add -A
 git commit -m "docs(content): <what you changed>"

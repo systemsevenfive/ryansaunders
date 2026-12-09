@@ -23,4 +23,8 @@ exclude:
   - vendor
   - README.md
   - CLAUDE.md
+  - _site
+  - _site_preview
+  - _site_serve
+  - .build
   - assets/drafts

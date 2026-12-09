@@ -6,6 +6,7 @@
 
 _site/
 _site_preview/
+_site_serve/
 .jekyll-cache/
 vendor/
 .bundle/

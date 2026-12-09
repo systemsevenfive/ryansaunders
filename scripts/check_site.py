@@ -101,14 +101,23 @@ def check_support(site, preview):
 
 
 def check_allowlist(site, preview):
+    pieces = load_pieces()
     entries = list(ALLOWED)
-    for piece in included(load_pieces(), preview):
+    for piece in included(pieces, preview):
         entries += [f"{piece['slug']}/", f"assets/{piece['dir']}/{piece['slug']}/"]
-    return [
-        f"should stay down: /{f.relative_to(site).as_posix()}"
-        for f in sorted(site.rglob("*"))
-        if f.is_file() and not allowed(f.relative_to(site).as_posix(), entries)
-    ]
+    hidden = {f"assets/pieces/{p['slug']}/": p["slug"] for p in pieces if p not in included(pieces, preview)}
+    failures = []
+    for f in sorted(site.rglob("*")):
+        rel = f.relative_to(site).as_posix()
+        if not f.is_file() or allowed(rel, entries):
+            continue
+        slug = next((s for prefix, s in hidden.items() if rel.startswith(prefix)), None)
+        if slug:
+            failures.append(f"/{rel}: {slug} is unpublished but its images would go live; "
+                            f"use scripts/images.sh <renders> {slug} --drafts and set assets: drafts")
+        else:
+            failures.append(f"should stay down: /{rel}")
+    return failures
 
 
 def check_must_publish(site, preview):
@@ -164,7 +173,8 @@ def config_excludes(path):
     return items
 
 
-DEV_EXCLUDES = ["docs", "scripts", "Gemfile", "Gemfile.lock", "vendor", "README.md", "CLAUDE.md"]
+DEV_EXCLUDES = ["docs", "scripts", "Gemfile", "Gemfile.lock", "vendor", "README.md", "CLAUDE.md",
+                "_site", "_site_preview", "_site_serve", ".build"]
 REMOVED = ["about", "edassists", "lcars", "neon-arcade", "nexus", "shoproute", "sonny", "styles.css", "images/nexus", "images/sonny"]
 
 
@@ -300,10 +310,15 @@ def check_home(site, preview):
     if "youtube" in text.lower():
         failures.append("homepage mentions youtube")
     items = re.findall(r'<li class="reel-item" data-section="([^"]+)">\s*<a href="([^"]+)"', text)
-    shown = sorted(included(load_pieces(), preview), key=lambda p: p["fm"].get("date", ""), reverse=True)
-    expected = [(p["fm"].get("section"), f"/{p['slug']}/") for p in shown]
-    if items != expected:
-        failures.append(f"reel is {items}, expected {expected}")
+    pieces = {f"/{p['slug']}/": p["fm"] for p in included(load_pieces(), preview)}
+    if sorted(url for _, url in items) != sorted(pieces):
+        failures.append(f"reel shows {[u for _, u in items]}, expected {sorted(pieces)}")
+    dates = [pieces.get(url, {}).get("date", "") for _, url in items]
+    if dates != sorted(dates, reverse=True):
+        failures.append(f"reel is not newest first: {dates}")
+    for section, url in items:
+        if url in pieces and section != pieces[url].get("section"):
+            failures.append(f"reel item {url} has data-section {section!r}")
     return failures
 
 
