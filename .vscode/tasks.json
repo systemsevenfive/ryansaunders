@@ -6,16 +6,28 @@
       "type": "shell",
       "command": "bash scripts/serve.sh",
       "isBackground": true,
-      "group": { "kind": "build", "isDefault": true },
-      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
       "problemMatcher": {
         "owner": "jekyll",
-        "pattern": { "regexp": "^\\s*(Liquid Exception|Error):\\s*(.*)$", "message": 2 },
+        "pattern": {
+          "regexp": "^\\s*(Liquid Exception|Error):\\s*(.*)$",
+          "message": 2
+        },
         "background": {
           "activeBegins": true,
           "beginsPattern": "^\\s*(Generating|Regenerating)",
           "endsPattern": "Server running"
         }
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
       }
     },
     {
@@ -23,7 +35,10 @@
       "type": "shell",
       "command": "bash scripts/build.sh",
       "group": "test",
-      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
       "problemMatcher": []
     }
   ]

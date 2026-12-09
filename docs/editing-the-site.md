@@ -5,10 +5,22 @@ Everything you write is a plain text file. Edit in VS Code, preview locally, che
 ## The everyday loop
 
 1. Open the repo folder (`~/Dev/Websites/ryansaunders`) in VS Code.
-2. Start the preview: press Cmd-Shift-B (VS Code runs `bash scripts/serve.sh` for you). When the terminal shows `Server address: http://127.0.0.1:4000/`, Cmd-click that link; it opens inside VS Code beside your file. It reloads each time you save, and it shows drafts. VS Code's own Markdown preview (Cmd-Shift-V) only shows plain text, not the site.
+2. The preview starts by itself when you open the folder (the first time, VS Code asks whether to allow automatic tasks: choose Allow). If it isn't running, press Cmd-Shift-B. When the terminal shows `Server address: http://127.0.0.1:4000/`, Cmd-click that link; it opens inside VS Code beside your file. It reloads each time you save, and it shows drafts. VS Code's own Markdown preview (Cmd-Shift-V) only shows plain text, not the site.
 3. Edit, save, look.
 4. Before publishing, run the check: Cmd-Shift-P, **Tasks: Run Task**, **Check before publishing** (or `bash scripts/build.sh` in the terminal). Publish only when both lines say `PASS`.
 5. Publish: commit, push, and merge to `main` (see the last section). GitHub rebuilds the live site within a minute or two.
+
+## If you know plain HTML
+
+The HTML you know is all still here; it's just split into reusable pieces that Jekyll stitches together into ordinary pages.
+
+| Plain HTML habit | Here |
+|---|---|
+| `index.html` is the homepage | `index.html` only says `layout: home`. The homepage's actual HTML is `_layouts/home.html`. |
+| Every page repeats `<head>`, nav and footer | Written once in `_layouts/base.html` and `_includes/topbar.html`; every page wraps itself in them. |
+| Copy a page to make a new one | Write a short `.md` file; the `piece` layout (`_layouts/piece.html`) turns it into the full page. |
+| `{{ ... }}` and `{% ... %}` | Template slots: "put the page title here", "repeat this for every piece". They become plain HTML when the site is built. |
+| Open the file to see the page | The built pages are plain HTML in `_site_serve/` (preview) and `_site/` (live). Look, but don't edit there; they're regenerated. |
 
 ## Where things live
 
