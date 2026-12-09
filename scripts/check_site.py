@@ -164,7 +164,7 @@ def config_excludes(path):
     return items
 
 
-DEV_EXCLUDES = ["docs", "scripts", "Gemfile", "Gemfile.lock", "vendor"]
+DEV_EXCLUDES = ["docs", "scripts", "Gemfile", "Gemfile.lock", "vendor", "README.md", "CLAUDE.md"]
 REMOVED = ["about", "edassists", "lcars", "neon-arcade", "nexus", "shoproute", "sonny", "styles.css", "images/nexus", "images/sonny"]
 
 
