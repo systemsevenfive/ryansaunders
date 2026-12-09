@@ -1,0 +1,20 @@
+---
+layout: base
+topbar: true
+body_class: is-piece
+---
+{%- assign dir = page.assets | default: "pieces" -%}
+<main class="piece">
+  {% include hero.html piece=page dir=dir %}
+  <header class="title-block">
+    <h1 class="title">{{ page.title }}</h1>
+    {%- if page.credit %}
+    <p class="credit">{{ page.credit }}</p>
+    {%- endif %}
+    <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %Y" }}</time>
+  </header>
+  <div class="body body--{{ page.kind }}">
+{{ content }}
+  </div>
+  <p class="back-wrap"><a href="/" class="back">back to the reel</a></p>
+</main>

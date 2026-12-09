@@ -36,7 +36,12 @@ ALLOWED = [
     "images/kitchensynk/",
     "images/solitairezero/",
 ]
-PREVIEW_ALLOWED = ["assets/drafts/"]
+DRAFTS = {
+    "draft-bridge-kit": "Bridge kit, two ways",
+    "draft-space-shorts": "Space shorts, shot 36",
+    "draft-robot-video": "Dancing robot test",
+}
+PREVIEW_ALLOWED = ["assets/drafts/"] + [f"{slug}/" for slug in DRAFTS]
 
 # Task 5 removes "/" once the new homepage exists.
 LINK_EXEMPT = {"/"}
@@ -102,7 +107,7 @@ def check_links(site, preview):
     failures = []
     for page in html_files(site):
         for ref in refs(page.read_text(errors="replace")):
-            if ref.startswith("//") or ref in LINK_EXEMPT:
+            if ref.startswith("//") or (ref.split("#")[0].split("?")[0] or "/") in LINK_EXEMPT:
                 continue
             if not resolve(site, ref).is_file():
                 failures.append(f"broken link on /{page.relative_to(site).as_posix()}: {ref}")
@@ -194,8 +199,38 @@ def check_integenius_copy(site, preview):
     return []
 
 
+def check_pieces(site, preview):
+    failures = []
+    if not preview and (site / "assets" / "drafts").exists():
+        failures.append("assets/drafts published in production")
+    for slug, title in DRAFTS.items():
+        url = f"/{slug}/"
+        text = read(site, url)
+        if not preview:
+            if text is not None:
+                failures.append(f"draft published in production: {url}")
+            continue
+        if text is None:
+            failures.append(f"draft missing from preview: {url}")
+            continue
+        h1 = re.findall(r"<h1\b[^>]*>(.*?)</h1>", text, re.S)
+        if len(h1) != 1 or title not in h1[0]:
+            failures.append(f"{url} needs exactly one <h1> with {title!r}")
+        if 'class="credit"' not in text:
+            failures.append(f"{url} has no credit line")
+        if "<time" not in text:
+            failures.append(f"{url} has no <time>")
+        hero = re.search(r'<img\b[^>]*fetchpriority="high"[^>]*>', text)
+        if not hero or "-960.jpg" not in hero.group(0):
+            failures.append(f"{url} has no priority hero with a srcset")
+        if not re.search(r'<a href="/"[^>]*>back to the reel</a>', text):
+            failures.append(f"{url} has no back to the reel link")
+    return failures
+
+
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
-          check_support_style, check_claims, check_integenius_copy]
+          check_support_style, check_claims, check_integenius_copy,
+          check_pieces]
 
 
 def main():
