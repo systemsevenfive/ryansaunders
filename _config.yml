@@ -9,7 +9,6 @@ collections:
     permalink: /:name/
 
 exclude:
-  - index.html
   - about
   - edassists
   - lcars

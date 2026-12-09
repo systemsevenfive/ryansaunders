@@ -1,6 +1,5 @@
 # Local preview: same as _config.yml but publishes assets/drafts for placeholder pieces.
 exclude:
-  - index.html
   - about
   - edassists
   - lcars

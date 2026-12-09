@@ -1,0 +1,41 @@
+---
+layout: base
+topbar: true
+opening: true
+body_class: is-home
+---
+<header class="open">
+  <p class="crawl">This is the work that isn't on the resume.</p>
+  <p class="crawl">Rendering experiments, pieces of games, and dance, filmed and finished.</p>
+  <h1 class="name">Ryan Saunders</h1>
+</header>
+<main>
+  {%- assign pieces = site.pieces | sort: "date" | reverse %}
+  {%- if pieces.size > 0 %}
+  <ol class="reel">
+    {%- for piece in pieces %}
+    {%- assign dir = piece.assets | default: "pieces" %}
+    <li class="reel-item" data-section="{{ piece.section }}">
+      <a href="{{ piece.url }}">
+        <div class="frame">{% include img.html slug=piece.slug base=piece.hero dir=dir alt=piece.hero_alt sizes="(min-width: 1600px) 1600px, 100vw" %}</div>
+        <h2 class="title">{{ piece.title }}</h2>
+        {%- if piece.credit %}
+        <p class="credit">{{ piece.credit }}</p>
+        {%- endif %}
+      </a>
+    </li>
+    {%- endfor %}
+  </ol>
+  {%- endif %}
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="title">Contact</h2>
+    <form action="https://formspree.io/f/mvgyazvd" method="POST">
+      <label for="email">your email</label>
+      <input type="email" name="email" id="email" required autocomplete="email">
+      <label for="message">your message</label>
+      <textarea name="message" id="message" required rows="5"></textarea>
+      <button type="submit">send</button>
+    </form>
+  </section>
+</main>
+<script src="/assets/js/filter.js" defer></script>

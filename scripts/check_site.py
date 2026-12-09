@@ -22,6 +22,8 @@ SUPPORT_PAGES = {
 
 ALLOWED = [
     "CNAME",
+    "index.html",
+    "assets/js/",
     "styles.css",
     "integenius/",
     "kitchensynk/",
@@ -42,9 +44,6 @@ DRAFTS = {
     "draft-robot-video": "Dancing robot test",
 }
 PREVIEW_ALLOWED = ["assets/drafts/"] + [f"{slug}/" for slug in DRAFTS]
-
-# Task 5 removes "/" once the new homepage exists.
-LINK_EXEMPT = {"/"}
 
 MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
 
@@ -107,7 +106,7 @@ def check_links(site, preview):
     failures = []
     for page in html_files(site):
         for ref in refs(page.read_text(errors="replace")):
-            if ref.startswith("//") or (ref.split("#")[0].split("?")[0] or "/") in LINK_EXEMPT:
+            if ref.startswith("//"):
                 continue
             if not resolve(site, ref).is_file():
                 failures.append(f"broken link on /{page.relative_to(site).as_posix()}: {ref}")
@@ -228,9 +227,41 @@ def check_pieces(site, preview):
     return failures
 
 
+HOME_NEEDS = {
+    "h1 with the name": r"<h1\b[^>]*>\s*Ryan Saunders\s*</h1>",
+    "contact section": r'id="contact"',
+    "Formspree form": r'<form\b[^>]*action="https://formspree.io/f/mvgyazvd"[^>]*method="POST"',
+    "email field": r'name="email"',
+    "message field": r'name="message"',
+    "LinkedIn link": r'href="https://www.linkedin.com/in/systemseven/"',
+    "deferred filter.js": r'<script\b[^>]*src="/assets/js/filter.js"[^>]*\bdefer',
+}
+REEL_ORDER = [
+    ("cinematography", "/draft-robot-video/"),
+    ("cinematography", "/draft-space-shorts/"),
+    ("gaming", "/draft-bridge-kit/"),
+]
+
+
+def check_home(site, preview):
+    text = read(site, "/")
+    if text is None:
+        return ["homepage missing"]
+    failures = [f"homepage lacks {name}" for name, pattern in HOME_NEEDS.items() if not re.search(pattern, text)]
+    if len(re.findall(r'class="crawl"', text)) != 2:
+        failures.append("homepage needs two crawl lines")
+    if "youtube" in text.lower():
+        failures.append("homepage mentions youtube")
+    items = re.findall(r'<li class="reel-item" data-section="([^"]+)">\s*<a href="([^"]+)"', text)
+    expected = REEL_ORDER if preview else []
+    if items != expected:
+        failures.append(f"reel is {items}, expected {expected}")
+    return failures
+
+
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces]
+          check_pieces, check_home]
 
 
 def main():
