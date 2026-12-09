@@ -24,7 +24,6 @@ ALLOWED = [
     "CNAME",
     "index.html",
     "assets/js/",
-    "styles.css",
     "integenius/",
     "kitchensynk/",
     "solitairezero/",
@@ -144,14 +143,21 @@ def config_excludes(path):
     return items
 
 
+DEV_EXCLUDES = ["docs", "scripts", "Gemfile", "Gemfile.lock", "vendor"]
+REMOVED = ["about", "edassists", "lcars", "neon-arcade", "nexus", "shoproute", "sonny", "styles.css", "images/nexus", "images/sonny"]
+
+
 def check_configs(site, preview):
-    prod = config_excludes(REPO / "_config.yml")
-    dev = config_excludes(REPO / "_config.dev.yml")
-    if "assets/drafts" not in prod:
-        return ["_config.yml must exclude assets/drafts"]
-    if dev != [e for e in prod if e != "assets/drafts"]:
-        return ["_config.dev.yml exclude must equal _config.yml's minus assets/drafts"]
-    return []
+    failures = []
+    if config_excludes(REPO / "_config.yml") != DEV_EXCLUDES + ["assets/drafts"]:
+        failures.append(f"_config.yml exclude must be {DEV_EXCLUDES + ['assets/drafts']}")
+    if config_excludes(REPO / "_config.dev.yml") != DEV_EXCLUDES:
+        failures.append(f"_config.dev.yml exclude must be {DEV_EXCLUDES}")
+    return failures
+
+
+def check_removed(site, preview):
+    return [f"old page still in the repo: {rel}" for rel in REMOVED if (REPO / rel).exists()]
 
 
 def main_text(text):
@@ -330,7 +336,7 @@ def check_video(site, preview):
 
 CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs,
           check_support_style, check_claims, check_integenius_copy,
-          check_pieces, check_home, check_article, check_shoot, check_video]
+          check_pieces, check_home, check_article, check_shoot, check_video, check_removed]
 
 
 def main():

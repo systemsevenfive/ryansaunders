@@ -1,16 +1,7 @@
 # Local preview: same as _config.yml but publishes assets/drafts for placeholder pieces.
 exclude:
-  - about
-  - edassists
-  - lcars
-  - neon-arcade
-  - nexus
-  - shoproute
-  - sonny
   - docs
   - scripts
-  - images/nexus
-  - images/sonny
   - Gemfile
   - Gemfile.lock
   - vendor
