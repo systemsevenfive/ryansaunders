@@ -5,9 +5,9 @@ Everything you write is a plain text file. Edit in VS Code, preview locally, che
 ## The everyday loop
 
 1. Open the repo folder (`~/Dev/Websites/ryansaunders`) in VS Code.
-2. In VS Code's terminal, start the preview: `bash scripts/serve.sh`, then open http://127.0.0.1:4000/. It reloads the browser each time you save, and it shows drafts.
+2. Start the preview: press Cmd-Shift-B (VS Code runs `bash scripts/serve.sh` for you). Then press Cmd-Shift-P, choose **Simple Browser: Show**, enter `http://127.0.0.1:4000/`, and drag that tab beside your file. It reloads each time you save, and it shows drafts. VS Code's own Markdown preview (Cmd-Shift-V) only shows plain text, not the site.
 3. Edit, save, look.
-4. Before publishing, stop the preview (Ctrl-C) and run `bash scripts/build.sh`. Publish only when both lines say `PASS`.
+4. Before publishing, run the check: Cmd-Shift-P, **Tasks: Run Task**, **Check before publishing** (or `bash scripts/build.sh` in the terminal). Publish only when both lines say `PASS`.
 5. Publish: commit, push, and merge to `main` (see the last section). GitHub rebuilds the live site within a minute or two.
 
 ## Where things live
