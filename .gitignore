@@ -3,3 +3,10 @@
 
 # Sonny architecture data
 .sonny/
+
+_site/
+_site_preview/
+.jekyll-cache/
+vendor/
+.bundle/
+.build/

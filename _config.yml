@@ -1,4 +1,13 @@
-# RYAN-25: only the App Store support pages are published until the RYAN-26 redesign.
+title: Ryan Saunders
+url: https://ryansaunders.ca
+repository: systemsevenfive/ryansaunders
+theme: null
+
+collections:
+  pieces:
+    output: true
+    permalink: /:name/
+
 exclude:
   - index.html
   - about
@@ -13,3 +22,7 @@ exclude:
   - scripts
   - images/nexus
   - images/sonny
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - assets/drafts

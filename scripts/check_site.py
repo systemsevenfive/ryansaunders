@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+import argparse
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+
+SUPPORT_PAGES = {
+    "/integenius/": ["Integenius"],
+    "/integenius/privacy/": ["Integenius", "privacy"],
+    "/integenius/contact/": ["Integenius", "formspree.io/f/"],
+    "/privacy/integenius/": ["Integenius", "privacy"],
+    "/kitchensynk/": ["Kitchen Synk"],
+    "/kitchensynk/privacy/": ["Kitchen Synk", "privacy"],
+    "/kitchensynk/contact/": ["Kitchen Synk", "formspree.io/f/"],
+    "/solitairezero/": ["Solitaire Zero"],
+    "/solitairezero/privacy/": ["Solitaire Zero", "privacy"],
+    "/solitairezero/contact/": ["Solitaire Zero", "formspree.io/f/"],
+}
+
+ALLOWED = [
+    "CNAME",
+    "styles.css",
+    "integenius/",
+    "kitchensynk/",
+    "solitairezero/",
+    "privacy/",
+    "sandbox/",
+    "images/icons/",
+    "images/integenius/",
+    "images/kitchensynk/",
+    "images/solitairezero/",
+]
+PREVIEW_ALLOWED = []
+
+MUST_PUBLISH = ["CNAME", "sandbox/api/genres.json", "sandbox/api/movie-library.json"]
+
+
+def resolve(site, url):
+    path = url.split("#")[0].split("?")[0].lstrip("/")
+    target = site / path
+    if path == "" or target.is_dir():
+        target = target / "index.html"
+    return target
+
+
+def html_files(site):
+    return sorted(site.rglob("*.html"))
+
+
+def read(site, url):
+    target = resolve(site, url)
+    return target.read_text(errors="replace") if target.is_file() else None
+
+
+def allowed(rel, entries):
+    return any(rel.startswith(e) if e.endswith("/") else rel == e for e in entries)
+
+
+def check_support(site, preview):
+    failures = []
+    for url, needles in SUPPORT_PAGES.items():
+        text = read(site, url)
+        if text is None:
+            failures.append(f"not published: {url}")
+            continue
+        for needle in needles:
+            if needle.lower() not in text.lower():
+                failures.append(f"{url} lacks {needle!r}")
+    return failures
+
+
+def check_allowlist(site, preview):
+    entries = ALLOWED + (PREVIEW_ALLOWED if preview else [])
+    return [
+        f"should stay down: /{f.relative_to(site).as_posix()}"
+        for f in sorted(site.rglob("*"))
+        if f.is_file() and not allowed(f.relative_to(site).as_posix(), entries)
+    ]
+
+
+def check_must_publish(site, preview):
+    return [f"not published: /{rel}" for rel in MUST_PUBLISH if not (site / rel).is_file()]
+
+
+def refs(text):
+    out = re.findall(r'(?:href|src)="(/[^"]*)"', text)
+    for srcset in re.findall(r'srcset="([^"]*)"', text):
+        out += [c.strip().split(" ")[0] for c in srcset.split(",") if c.strip().startswith("/")]
+    return out
+
+
+def check_links(site, preview):
+    failures = []
+    for page in html_files(site):
+        for ref in refs(page.read_text(errors="replace")):
+            if ref.startswith("//"):
+                continue
+            if not resolve(site, ref).is_file():
+                failures.append(f"broken link on /{page.relative_to(site).as_posix()}: {ref}")
+    return failures
+
+
+SUPPORT_DIRS = ("integenius/", "kitchensynk/", "solitairezero/", "privacy/", "cardinal/")
+
+
+def check_alt(site, preview):
+    failures = []
+    for page in html_files(site):
+        rel = page.relative_to(site).as_posix()
+        # Support pages keep their legacy markup, where alt="" marks decorative layers.
+        may_be_empty = rel.startswith(SUPPORT_DIRS)
+        for tag in re.findall(r"<img\b[^>]*>", page.read_text(errors="replace")):
+            m = re.search(r'\balt="([^"]*)"', tag)
+            if not m or (not m.group(1).strip() and not may_be_empty):
+                failures.append(f"img without alt on /{rel}: {tag[:80]}")
+    return failures
+
+
+def config_excludes(path):
+    items, inside = [], False
+    for line in path.read_text().splitlines():
+        if re.match(r"^exclude:\s*$", line):
+            inside = True
+            continue
+        if inside:
+            m = re.match(r"^\s+-\s+(.+?)\s*$", line)
+            if m:
+                items.append(m.group(1))
+            elif line.strip() and not line.startswith(" "):
+                inside = False
+    return items
+
+
+def check_configs(site, preview):
+    prod = config_excludes(REPO / "_config.yml")
+    dev = config_excludes(REPO / "_config.dev.yml")
+    if "assets/drafts" not in prod:
+        return ["_config.yml must exclude assets/drafts"]
+    if dev != [e for e in prod if e != "assets/drafts"]:
+        return ["_config.dev.yml exclude must equal _config.yml's minus assets/drafts"]
+    return []
+
+
+CHECKS = [check_support, check_allowlist, check_must_publish, check_links, check_alt, check_configs]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("site")
+    parser.add_argument("--preview", action="store_true")
+    args = parser.parse_args()
+    site = Path(args.site).resolve()
+    if not site.is_dir():
+        sys.exit(f"FAIL no site at {site}")
+    failures = []
+    for check in CHECKS:
+        failures += check(site, args.preview)
+    for f in failures:
+        print(f"FAIL {f}")
+    label = "preview" if args.preview else "production"
+    print(f"{'FAIL' if failures else 'PASS'} {len(failures)} problems ({label})")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
